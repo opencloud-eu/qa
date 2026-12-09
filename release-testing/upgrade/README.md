@@ -19,7 +19,8 @@ Setup and rules: [release-testing/README.md](../README.md).
 In addition to the [common setup](../README.md#setup), in `release-testing/.env`:
 
 ```bash
-OC_COMPOSE_DIR=/Users/<you>/Work/opencloud/opencloud-compose
+# absolute path of your opencloud-compose checkout
+OC_COMPOSE_DIR=/path/to/opencloud-compose
 ```
 
 - `OC_URL` must match `OC_DOMAIN` in the `.env` of opencloud-compose, `OC_DEMO_PASSWORD=demo`.
