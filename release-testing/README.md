@@ -11,7 +11,7 @@ drafts. The test manager reviews the reports and files the bugs.
 | [Upgrade](upgrade/README.md)             | `/upgrade-test`                                  | nothing gets lost when upgrading from an older version |
 
 > [!IMPORTANT]
-> Run every command, including `claude`, from the repository root `~/Work/qa`. Otherwise Claude Code doesn't load
+> Run every command, including `claude`, from the root of your qa checkout. Otherwise Claude Code doesn't load
 > the skills and the permission rules.
 
 ## Table of Contents
@@ -114,7 +114,7 @@ The skills are in `.claude/skills/`.
 
 | Problem                                                 | Solution                                                                                  |
 | ------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Approval prompt on every command, or unknown `/…` skill | Claude Code started outside the repo root. `/exit`, then `cd ~/Work/qa && claude --continue` |
+| Approval prompt on every command, or unknown `/…` skill | Claude Code started outside the repo root. `/exit`, then `cd <qa checkout> && claude --continue` |
 | Smoke test fails for demo users                         | Demo users not enabled or wrong password. See `exploratory/releases/_scratch/screens-raw/smoke-FAIL-<user>.png` |
 | Smoke test times out for admin                          | Instance not reachable. Check the URL, the certificate and `/etc/hosts`                    |
 | `pnpm install` complains about Node                     | Playwright needs Node 20+ (`node -v`)                                                      |
