@@ -5,6 +5,7 @@ drafts. The test manager reviews the reports and files the bugs.
 
 | Test                                     | Command                                          | What it checks                                   |
 | ---------------------------------------- | ------------------------------------------------ | ------------------------------------------------ |
+| [Release test](#release-test)            | `/release-test <version>`                        | all of the below for a release, in one report    |
 | [Exploratory](exploratory/README.md)     | `/create-charters`, `/release-exploratory-test`  | the changes of a release, driven by the changelog |
 | [Bug hunt](exploratory/README.md#bug-hunt) | `/exploratory-bug-hunt`                        | bugs anywhere in the web UI                      |
 | [Upgrade](upgrade/README.md)             | `/upgrade-test`                                  | nothing gets lost when upgrading from an older version |
@@ -15,10 +16,32 @@ drafts. The test manager reviews the reports and files the bugs.
 
 ## Table of Contents
 
+- [Release Test](#release-test)
 - [Setup](#setup)
 - [Folder Layout](#folder-layout)
 - [Rules for the Agent](#rules-for-the-agent)
 - [Troubleshooting](#troubleshooting)
+
+## Release Test
+
+```
+/release-test 9.3.0
+```
+
+A release is tested on an upgraded instance, the way admins get it, not on a fresh install. The agent asks for the
+web and reva versions and the images, then:
+
+1. writes the charters from the changelogs (`/create-charters`) — review `charters.md` while the next step runs;
+2. starts the previous release (e.g. `opencloudeu/opencloud-rolling 9.2.0`) with the demo users, fills it with data,
+   upgrades it to the new one (usually `opencloudeu/opencloud dev`, built locally from `main` after the web and reva
+   bumps) and checks that nothing got lost (`/upgrade-test`) — you confirm the migration steps once;
+3. tests the charters on the upgraded stack, also on the data from before the upgrade (`/release-exploratory-test`),
+   first the P1 charters, then it pauses: you decide whether it goes on with P2 and P3, looks closer at a finding, or
+   stops;
+4. writes one short report, `release-testing/reports/<version>/report.md`, and commits everything on the branch
+   `release-testing/<version>`.
+
+Each test can also run on its own, with its own report.
 
 ## Setup
 
@@ -47,7 +70,7 @@ claude plugin install playwright@claude-plugins-official
    pnpm exec playwright install chromium
    ```
 
-2. For exploratory tests: prepare a test instance with the release candidate and the demo users
+2. For an exploratory test on its own: prepare a test instance with the release candidate and the demo users
    `admin`, `dennis`, `margaret`, `alan`, `lynn`, `mary`, put its URL into `release-testing/.env` and check that
    every user can log in:
 
@@ -55,7 +78,8 @@ claude plugin install playwright@claude-plugins-official
    pnpm exploratory:smoke
    ```
 
-   The upgrade test starts its own instance, see [upgrade/README.md](upgrade/README.md#setup).
+   The upgrade test and the [release test](#release-test) start their own instance, see
+   [upgrade/README.md](upgrade/README.md#setup).
 
 3. Start Claude Code:
 
@@ -69,6 +93,7 @@ claude plugin install playwright@claude-plugins-official
 release-testing/
   .env                     instance URL and passwords (git-ignored)
   lib/                     shared helpers: login, screenshots, API access
+  reports/<version>/       release test: report.md, screens/, issues/
   exploratory/             release test and bug hunt, one folder per run in releases/
   upgrade/                 upgrade test, one folder per run in runs/
 ```

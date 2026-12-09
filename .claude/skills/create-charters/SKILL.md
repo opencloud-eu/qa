@@ -42,6 +42,10 @@ For each repo (`opencloud-eu/opencloud`, `opencloud-eu/web`, `opencloud-eu/reva`
 Tell the user in one line per component which source you used (tag / PR #… / merged PRs since …).
 
 ## 3. Check the instance
+In a release test (`/release-test`), the charters are written before the upgrade, while no instance or the old version runs.
+If `status.php` doesn't answer or reports an older version: skip this step, write `Instance: not checked
+(charters written before the upgrade test)` under Sources, and mark the charters of optional features `conditional`
+— `/release-exploratory-test` checks them on the upgraded instance. Otherwise:
 - `node release-testing/lib/status.mjs` must show `.env: present` and a status.php answer; `node release-testing/lib/smoke.mjs` must log in admin (other users optional here).
 - `node release-testing/lib/status.mjs` → compare `productversion` with the OpenCloud version; mention a mismatch, don't stop.
 - Probe optional features with a short Playwright script (as admin and as `alan`), using `release-testing/lib/oc.mjs`:
@@ -72,6 +76,8 @@ Create `release-testing/exploratory/releases/<version>/` and write `charters.md`
 Rules:
 - One charter per user-visible change or cluster of related changes; cite all PRs (`oc#`, `web#`, `reva#`).
 - *Mission* = what could break, including neighbours of the change, not just "check that X works".
+- A change that touches existing data (migrations, new defaults, changed storage, sharing or search behaviour): add
+  "also on data from before the upgrade" to the mission. A release test runs on an upgraded instance, which has such data.
 - Roles from: admin, dennis (Admin), margaret (Space Admin), alan / lynn / mary (User).
 - Viewport: `desktop` (1440×900 window) and/or `mobile` (Pixel 7 emulation) — both web UI.
 - Prio: P1 = highlights / new features / behavior changes, P2 = bug fixes users can hit, P3 = polish.

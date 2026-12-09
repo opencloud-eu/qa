@@ -40,7 +40,11 @@ Edit `charters.md` as plain text, the agent follows your notes:
 /release-exploratory-test <version>
 ```
 
-Up to 5 explorers test the charters in parallel. A run takes about 1 hour and needs no input.
+Up to 5 explorers test the charters in parallel, the P1 charters first. Then the agent pauses and shows their
+results and open questions: you decide whether it goes on with P2 and P3, re-checks a finding, or stops. With
+`unattended`, it doesn't pause and takes about 1 hour without input.
+
+[`/release-test`](../README.md#release-test) runs it after the upgrade test, on the upgraded stack.
 
 Options:
 
@@ -50,6 +54,7 @@ Options:
 | `mobile`       | focus on the phone layout (Pixel 7)     |
 | `budget=60`    | time in minutes (default 60)            |
 | `agents=5`     | number of parallel explorers (default 5)|
+| `unattended`   | no pause after the P1 charters          |
 
 Say "run headed" to watch the browser.
 
