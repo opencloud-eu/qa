@@ -28,11 +28,33 @@ Credentials and `OC_COMPOSE_DIR` come from `release-testing/.env` (shared with t
 1. "From: image and tag?" (e.g. `opencloudeu/opencloud-rolling 8.1.0`)
 2. "To: image and tag?" (e.g. `opencloudeu/opencloud dev` — built locally)
 3. "Stack?" Default `docker-compose.yml:yjs/yjs.yml:traefik/opencloud.yml:weboffice/collabora.yml:traefik/collabora.yml:search/tika.yml`.
+   Before asking, say in a few lines what the default has (opencloud with the demo users, traefik, Collabora with the
+   collaboration service, Tika full-text search, yjs) and what it lacks, and propose what the release needs, judged by
+   its changelog (or the charters, if there are any), each with its reason:
+   - `radicale/radicale.yml` — CalDAV/CardDAV changes
+   - `antivirus/clamav.yml` — antivirus or postprocessing changes
+   - `weboffice/euro-office.yml:traefik/euro-office.yml` — Euro-Office changes (besides or instead of Collabora)
+   - `thumbnails/imagor.yml` — thumbnail changes
+   - `search/opensearch.yml` — changes of the search backend
+   - web extensions (e.g. Excalidraw, draw.io): the stack mounts `OC_APPS_DIR` of the user's opencloud-compose `.env`
+     unchanged. Check it with `grep -n "^OC_APPS_DIR=" <OC_COMPOSE_DIR>/.env` — that key only, the file holds secrets.
+     Not set: the stack has no extensions; say so, setting it is up to the user.
+   More services make the test longer, and each file must exist in both compose refs (`compose.mjs` stops if not).
 
 Compose ref per phase (`node release-testing/upgrade/compose.mjs refs` lists the stable branches): production image
 `opencloudeu/opencloud` X.Y.z → `origin/stable-X.Y` if it exists, else ask; rolling and `dev` → `origin/main`.
 Files that don't exist in the from-ref (e.g. `yjs/yjs.yml` before 8.0) are dropped from the from-stack — say so.
-Show the plan (from/to, refs, both COMPOSE_FILEs) and continue.
+
+Check both images: `node release-testing/upgrade/image-versions.mjs <image:tag>` prints when it was built and the
+opencloud, web and reva versions inside, without starting anything. A published image that isn't there yet:
+`docker pull <image:tag>` first. The `dev` image is built by the user from their opencloud checkout
+(`make -C <opencloud checkout> dev-docker`, on the branch under test with the web and reva bumps merged); never build it
+yourself, and never assume an existing `dev` image is the right one — it may be left over from an older build or
+another branch. If the versions aren't the expected ones (from: its tag; to: the version under test, `X.Y.Z+dev` for
+`dev`, with the web and reva versions of the release), show them, ask the user to build or pull the right image, and
+check again.
+
+Show the plan (from/to with their versions, refs, both COMPOSE_FILEs) and continue.
 
 ## 2. Release notes → migrations
 Read the opencloud release notes of every release after `from` up to `to` (`gh release list -R opencloud-eu/opencloud`,
@@ -131,6 +153,9 @@ Same areas, one subagent each:
 > problem or an upgrade bug.
 
 ## 7. Report
+In a release test (`/release-test`), skip this step: the release test writes one report for both tests, and the
+exploratory test runs next on this stack — leave the stack, its `qa-up-*` data and `RUN/state/` as they are.
+
 `RUN/report.md`, screenshots used as evidence copied to `RUN/screens/`:
 - Header: from/to image:tag, compose refs and COMPOSE_FILEs, date, duration, agents.
 - Migrations: the breaking-change table from step 2 (each breaking PR, what it says, what is really needed on main,

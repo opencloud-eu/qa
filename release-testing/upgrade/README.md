@@ -2,6 +2,8 @@
 
 An AI agent starts an old OpenCloud version with opencloud-compose, fills it with test data, upgrades it to a new
 version and checks that nothing got lost. Result: a report and a checklist for the release issue.
+[`/release-test`](../README.md#release-test) runs it as part of a release test, followed by the exploratory test on the
+upgraded stack.
 Setup and rules: [release-testing/README.md](../README.md).
 
 ## Table of Contents
@@ -39,7 +41,19 @@ The agent asks:
 | To       | `opencloudeu/opencloud dev` (built locally)                                                              |
 | Stack    | `docker-compose.yml:yjs/yjs.yml:traefik/opencloud.yml:weboffice/collabora.yml:traefik/collabora.yml:search/tika.yml` |
 
+For the stack, the agent proposes what the release needs beyond the default (e.g. Radicale for CalDAV changes, ClamAV,
+Euro-Office). Web extensions come from `OC_APPS_DIR` in the `.env` of your opencloud-compose; without it the stack has
+none.
+
 For a production version (e.g. `7.2.x`) it uses the compose branch `stable-7.2`, for rolling and `dev` `main`.
+
+You build the `dev` image yourself, from your opencloud checkout: `make -C <opencloud checkout> dev-docker`. The agent
+checks the versions inside both images before it starts, because an old `dev` image from another branch looks the
+same:
+
+```bash
+node release-testing/upgrade/image-versions.mjs opencloudeu/opencloud:dev
+```
 
 Then:
 
@@ -73,7 +87,7 @@ node release-testing/upgrade/run.mjs verify files --phase after
 
 ## Clean Up
 
-The stack keeps running after the test. Remove it with:
+The stack keeps running after the test (in a release test: for the exploratory test). Remove it with:
 
 ```bash
 docker compose -p qa-upgrade down -v
@@ -84,6 +98,7 @@ docker compose -p qa-upgrade down -v
 ```
 upgrade/
   compose.mjs              starts the stack (never deletes volumes)
+  image-versions.mjs       opencloud, web and reva versions inside an image, e.g. a locally built dev image
   run.mjs                  seed / verify per area
   areas/                   one script per area
   env.mjs                  points the shared helpers at the current run
