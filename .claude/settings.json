@@ -1,14 +1,10 @@
 {
   "permissions": {
     "defaultMode": "acceptEdits",
-    "additionalDirectories": [
-      "~/Work/opencloud"
-    ],
     "allow": [
       "Edit(./**)",
       "Write(./**)",
       "Read(./**)",
-      "Read(~/Work/opencloud/**)",
       "Bash(node *)",
       "Bash(node:*)",
       "Bash(RUN_DIR=* node *)",
@@ -110,7 +106,6 @@
       "Bash(git push:*)",
       "Bash(rm -rf *)",
       "Bash(rm -rf:*)",
-      "Edit(~/Work/opencloud/**)",
       "Read(./release-testing/.env)",
       "Bash(git reset --hard *)",
       "Bash(git reset --hard:*)"

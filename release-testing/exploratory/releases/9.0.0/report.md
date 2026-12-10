@@ -123,6 +123,3 @@ or edge cases. The upgrade issues U1/U2 from the upgrade test should be in the r
 Prefix `qa-9.0.0-B<n>-` (spaces `qa-9-0-0-B5-*`, the UI doesn't allow dots in space names) — users, groups, spaces,
 folders, shares and links · cleaned up: yes. Left: B2/B4 mails in inbucket, B4 notifications on lynn, possibly the
 guest records of `qa-9.0.0-b2-guest1/2@example.com` on the server. `qa-up-*` data of the upgrade test was not touched.
-
-## Log
-See [log.md](log.md) and [results/](results/) (one file per explorer batch).

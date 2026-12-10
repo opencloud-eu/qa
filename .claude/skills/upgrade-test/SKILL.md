@@ -152,11 +152,13 @@ Same areas, one subagent each:
 > (pass/fail), extra data (pass/fail), findings with steps, expected, actual, screenshot, and whether it is a seed
 > problem or an upgrade bug.
 
+`RUN/results/` is git-ignored: the report says what a reader needs, without linking it.
+
 ## 7. Report
 In a release test (`/release-test`), skip this step: the release test writes one report for both tests, and the
 exploratory test runs next on this stack — leave the stack, its `qa-up-*` data and `RUN/state/` as they are.
 
-`RUN/report.md`, screenshots used as evidence copied to `RUN/screens/`:
+`RUN/report.md`, only the screenshots it or a bug draft shows copied to `RUN/screens/`:
 - Header: from/to image:tag, compose refs and COMPOSE_FILEs, date, duration, agents.
 - Migrations: the breaking-change table from step 2 (each breaking PR, what it says, what is really needed on main,
   how it was checked, result), then the commands and their result, including the config diff (keys only).

@@ -7,7 +7,8 @@
 // Usage (from repo root):
 //   node release-testing/upgrade/compose.mjs refs                             stable branches of opencloud-compose
 //   node release-testing/upgrade/compose.mjs up <from|to> --ref <git ref> --image <image> --tag <tag> --files <a.yml:b.yml>
-//        [--env KEY=VAL,KEY=VAL]   extra environment for the opencloud service (written to qa-env.yml in the worktree)
+//        [--env KEY=VAL,KEY=VAL]   extra environment for the opencloud service (written to qa-env.yml in the worktree);
+//                                  a value may contain commas, a new variable starts at ",KEY="
 //   node release-testing/upgrade/compose.mjs exec <service> <command ...>     e.g. exec opencloud opencloud search index --all-spaces
 //   node release-testing/upgrade/compose.mjs run <service> <command ...>      one-off container on the stack's volumes, e.g. run opencloud opencloud init --diff
 //   node release-testing/upgrade/compose.mjs ps | logs [service] | down       (down keeps volumes)
@@ -114,7 +115,8 @@ if (cmd === 'up') {
     // variables that docker-compose.yml does not pass through, e.g. OC_ENABLE_GUEST_LINKS.
     // OC_ADD_RUN_SERVICES is built by the compose files (weboffice/collabora.yml appends "collaboration"), so an
     // override would drop their services: it goes to START_ADDITIONAL_SERVICES in the env file instead.
-    let env = args.env.split(',').map(kv => kv.split(/=(.*)/s).slice(0, 2));
+    // split only at commas followed by KEY=, so values may contain commas (e.g. OC_ADD_RUN_SERVICES=a,b)
+    let env = args.env.split(/,(?=[A-Z][A-Z0-9_]*=)/).map(kv => kv.split(/=(.*)/s).slice(0, 2));
     s.extraCompose = Object.fromEntries(env.filter(([k]) => k === 'OC_ADD_RUN_SERVICES').map(([, v]) => ['START_ADDITIONAL_SERVICES', v]));
     env = env.filter(([k]) => k !== 'OC_ADD_RUN_SERVICES');
     const yml = ['services:', '  opencloud:', '    environment:', ...env.map(([k, v]) => `      ${k}: ${JSON.stringify(v)}`)];

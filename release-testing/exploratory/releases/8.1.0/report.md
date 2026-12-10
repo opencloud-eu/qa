@@ -36,7 +36,7 @@ Release recommendation from the agent: **go with known issues** — all P1 featu
 - **Steps:** draw a shape → save → reload the page.
 - **Actual:** One run showed an empty canvas after reload — but that file's `.excalidraw` extension had been stripped by the test harness, which also breaks reopen. Later clean-extension runs could not reliably register a drag-draw via automation, so persistence is **unverified**.
 - **Expected:** Shapes drawn and saved reappear after reload.
-- **Evidence:** inconclusive (not committed) — see log.md C1 section.
+- **Evidence:** inconclusive (not committed).
 - **Reproduced:** 0/2 cleanly · **Action:** needs a 1-minute manual check (draw → save → reload). Not raised as a bug.
 
 ## Coverage
@@ -76,6 +76,3 @@ Release recommendation from the agent: **go with known issues** — all P1 featu
 
 ## Test data created
 Prefix `qa-8.1.0-` (and `qa-810-` for spaces, since dots are invalid in space names) — users: none created; files/folders in alan's Personal space (created and cleaned up each run); one project space `qa-810-space-…` (margaret). Share: alan→lynn on a test file.
-
-## Log
-See [log.md](log.md).

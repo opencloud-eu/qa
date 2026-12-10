@@ -41,6 +41,3 @@ Release recommendation from the agent: <go / go with known issues / no-go> — <
 
 ## Test data created
 Prefix `qa-<version>-B<n>-` — users: …, spaces: … · cleaned up: <yes / leftovers>
-
-## Log
-See [log.md](log.md) and [results/](results/) (one file per explorer batch).
