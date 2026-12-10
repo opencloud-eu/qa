@@ -43,7 +43,7 @@ Merged PRs labelled `Type:Breaking-Change` or titled `…!:` since 8.1.0 (opencl
 | Share manager migration `opencloud shares migrate` (#3669, #3715) | optional, `import_space_members` is additive | member lists of 13 spaces compared before, after the upgrade and after the command | OK, no duplicates or changes |
 | Default space quota `GRAPH_SPACES_DEFAULT_QUOTA` → `OC_SPACES_DEFAULT_QUOTA` (#3719) | none (compose sets neither) | quotas of all spaces; new space without quota; capability `spaces.default_quota` | OK, 1000000000 as on 8.1.0 |
 | Search: query template, `is:favorite`, `scope:` (#3787) | no re-index | 7 area checks, 40 queries, 8 probes, UI, restore/re-enable after the upgrade | OK, works on the 8.1.0 index |
-| Guest links (auth-guest, #3609) | off by default; switched on after the upgrade with `OC_ENABLE_GUEST_LINKS=true` and mail to inbucket | start on the old config, then after `init --diff`; guest flow | see U2 and [guest-links.md](results/guest-links.md) |
+| Guest links (auth-guest, #3609) | off by default; switched on after the upgrade with `OC_ENABLE_GUEST_LINKS=true` and mail to inbucket | start on the old config, then after `init --diff`; guest flow | see U2 and `guest-links.md` |
 
 ### Commands
 
@@ -70,7 +70,7 @@ Merged PRs labelled `Type:Breaking-Change` or titled `…!:` since 8.1.0 (opencl
 - **Sizes and types:** 34 differences against 8.1.0, all as documented: per-axis snap on the ladder (no more 90°
   turned boxes), crop operations upscale small sources, png stays png with alpha, gif stays gif with all frames, EXIF
   rotation applied, everything else jpeg. Tiles keep the aspect ratio now (gif no longer distorted).
-  Details: [files.md](results/files.md#preview-diffs).
+  Details: `files.md`.
 
 ![](screens/002-files-before-ui-previews-resource-tiles.png) ![](screens/002-files-after-ui-previews-resource-tiles.png)
 
@@ -78,15 +78,15 @@ Merged PRs labelled `Type:Breaking-Change` or titled `…!:` since 8.1.0 (opencl
 
 | Area | Checks before → after | Extra items before → after | Upgrade bugs | Details |
 |---|---|---|---|---|
-| files | 18 → 20 (2 after-only) | 30 → 30 | – | [files.md](results/files.md) |
-| sharing | 12 → 12 | 35 → 35 | – | [sharing.md](results/sharing.md) |
-| spaces | 14 → 15 (1 after-only) | 52 → 56 (4 write checks after) | – | [spaces.md](results/spaces.md) |
-| admin | 10 → 10 | 21 → 21 | – | [admin.md](results/admin.md) |
-| account | 8 → 8 | 16 → 13 | U1 | [account.md](results/account.md) |
-| search | 7 → 7 | 40 → 40, 8/8 probes, 26/26 UI | – | [search.md](results/search.md) |
-| editors | – | 24 → 24, vault 5 → 5 | U1 (mention notification) | [editors.md](results/editors.md) |
-| thumbnails (#3397, follow-up) | – | 106 checks after: 105 pass | – (T1 is a dev bug) | [thumbnails.md](results/thumbnails.md) |
-| guest links (#3609, after `init --diff`) | – | 10 checks: 9 pass | U2 before the config migration; F1 is a dev bug | [guest-links.md](results/guest-links.md) |
+| files | 18 → 20 (2 after-only) | 30 → 30 | – | `files.md` |
+| sharing | 12 → 12 | 35 → 35 | – | `sharing.md` |
+| spaces | 14 → 15 (1 after-only) | 52 → 56 (4 write checks after) | – | `spaces.md` |
+| admin | 10 → 10 | 21 → 21 | – | `admin.md` |
+| account | 8 → 8 | 16 → 13 | U1 | `account.md` |
+| search | 7 → 7 | 40 → 40, 8/8 probes, 26/26 UI | – | `search.md` |
+| editors | – | 24 → 24, vault 5 → 5 | U1 (mention notification) | `editors.md` |
+| thumbnails (#3397, follow-up) | – | 106 checks after: 105 pass | – (T1 is a dev bug) | `thumbnails.md` |
+| guest links (#3609, after `init --diff`) | – | 10 checks: 9 pass | U2 before the config migration; F1 is a dev bug | `guest-links.md` |
 
 **Thumbnails follow-up:** pre-upgrade files preview for share and group recipients, for every space role, on
 pre-upgrade password links (404 before the password, not 500), in search and in the sidebar; `oc:has-preview` matches

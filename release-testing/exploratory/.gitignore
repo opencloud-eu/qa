@@ -1,4 +1,8 @@
-# raw screenshots not referenced in the report, scratch scripts and security drafts stay local
+# only the report, the charters, the bug drafts and their screenshots are committed;
+# explorer results, logs, hunt candidates, raw screenshots, scratch scripts and security drafts stay local
+releases/*/results/
+releases/*/log.md
+releases/*/candidates/
 releases/*/screens-raw/
 releases/*/scripts/
 releases/*/security/

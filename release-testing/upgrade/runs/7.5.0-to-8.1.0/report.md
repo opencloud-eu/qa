@@ -33,13 +33,13 @@ The only error in the start log: `WopiDiscovery … HTTP 404` from Collabora whi
 
 | Area | Checks before → after | Extra items before → after | Upgrade bugs | Details |
 |---|---|---|---|---|
-| files | 18 → 20 (2 after-only) | 20 → 20 | – | [files.md](results/files.md) |
-| sharing | 12 → 12 | 15 → 15 | – | [sharing.md](results/sharing.md) |
-| spaces | 14 → 15 (1 after-only) | 30 → 30 | – | [spaces.md](results/spaces.md) |
-| admin | 10 → 10 | 14 → 14 | – | [admin.md](results/admin.md) |
-| account | 8 → 8 | 9 → 8 | U1, U2 | [account.md](results/account.md) |
-| search | 7 → 7 | 22 → 22 | – | [search.md](results/search.md) |
-| editors | – | 17 → 17 | – | [editors.md](results/editors.md) |
+| files | 18 → 20 (2 after-only) | 20 → 20 | – | `files.md` |
+| sharing | 12 → 12 | 15 → 15 | – | `sharing.md` |
+| spaces | 14 → 15 (1 after-only) | 30 → 30 | – | `spaces.md` |
+| admin | 10 → 10 | 14 → 14 | – | `admin.md` |
+| account | 8 → 8 | 9 → 8 | U1, U2 | `account.md` |
+| search | 7 → 7 | 22 → 22 | – | `search.md` |
+| editors | – | 17 → 17 | – | `editors.md` |
 
 Info, not counted as failures: favorites are switched off on 7.5.0 from compose (`files.favorites=false`), so they were
 not seeded. One "upload after upgrade" check failed once right after the restart and could not be reproduced in 3 more

@@ -1,6 +1,8 @@
 # compose worktrees and env files of the test stack
 .work/
-# seeded ids and generated passwords, raw screenshots, scratch scripts, security drafts
+# only the report (or migrations.md in a release test), the bug drafts and their screenshots are committed;
+# results per area, seeded ids and generated passwords, raw screenshots, scratch scripts, security drafts stay local
+runs/*/results/
 runs/*/state/
 runs/*/screens-raw/
 runs/*/scripts/

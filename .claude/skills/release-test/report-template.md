@@ -40,5 +40,4 @@ Severity: Blocker (data loss, security, core flow broken) · Major (no workaroun
 - <item> — <reason>
 
 Details: [charters](../../exploratory/releases/<version>/charters.md) ·
-[exploratory results](../../exploratory/releases/<version>/results/) ·
-[upgrade results](../../upgrade/runs/<from>-to-<to>/results/)
+[upgrade migrations](../../upgrade/runs/<from>-to-<to>/migrations.md)

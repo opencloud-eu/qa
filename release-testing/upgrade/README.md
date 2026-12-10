@@ -105,8 +105,8 @@ upgrade/
   env.mjs                  points the shared helpers at the current run
   runs/<from>-to-<to>/
     report.md              the result
-    results/               check results per area
     issues/                bug drafts
 ```
 
-`state/` (ids, generated passwords), `screens-raw/` and `scripts/` stay local (git-ignored).
+`results/` (check results per area), `state/` (ids, generated passwords), `screens-raw/` and `scripts/` stay local
+(git-ignored).

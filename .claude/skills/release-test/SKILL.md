@@ -53,8 +53,9 @@ with the screenshots used as evidence (copied from both runs' `screens-raw/`), `
 per finding (title line + body for `gh issue create --body-file`).
 
 Keep it short: tables and one line per item, no introductions, no repeating what a table says. Only findings the
-explorers or the verify agents confirmed (reproduced twice); details stay in the run folders (`results/`, `log.md`)
-and are linked, not copied. No credentials, no security findings (those go to the git-ignored `security/` folders and
+explorers or the verify agents confirmed (reproduced twice); details stay local in the run folders (`results/`,
+`log.md`, git-ignored): the report says what a reader needs, without linking them. Only the report, the bug drafts,
+their screenshots, `charters.md` and `migrations.md` are committed. No credentials, no security findings (those go to the git-ignored `security/` folders and
 are told in chat only) — the repository is public.
 
 Commit on `release-testing/<version>`, one `git add` per path:
