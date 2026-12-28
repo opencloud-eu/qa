@@ -23,6 +23,7 @@ assignees: ''
     - [Test 3.2: OpenCloud with External IDP (Auto-provisioning)](#test-32-opencloud-with-external-idp-auto-provisioning)
   - [Storage Backend Tests](#storage-backend-tests)
     - [Test 4.1: OpenCloud with S3 Storage (MinIO)](#test-41-opencloud-with-s3-storage-minio)
+    - [Test 4.2: OpenCloud with S3 Storage and SSE-C Encryption (MinIO)](#test-42-opencloud-with-s3-storage-and-sse-c-encryption-minio)
   - [Search Integration Tests](#search-integration-tests)
     - [Test 5.1: OpenCloud with Apache Tika Full-Text Search](#test-51-opencloud-with-apache-tika-full-text-search)
   - [Monitoring Tests](#monitoring-tests)
@@ -312,6 +313,131 @@ COMPOSE_FILE=docker-compose.yml:storage/decomposeds3.yml:traefik/opencloud.yml
 - Files are stored in configured S3 bucket
 
 - [ ] Check passed or [Create issue](https://github.com/opencloud-eu/opencloud-compose/issues/new?title=Test%204.1%20Failed:%20OpenCloud%20with%20S3%20Storage&body=**Parent%20Issue:**%20%23%0A%0A**Test%20ID:**%20Test%204.1%0A**Test%20Name:**%20OpenCloud%20with%20S3%20Storage%20(MinIO)%0A**Date:**%20%0A**Tester:**%20%0A**Status:**%20FAILED%0A%0A**Issue%20Description:**%0A%0A**Steps%20to%20Reproduce:**%0A1.%20%0A%0A**Logs/Screenshots:**%0A%0A**Environment:**%0A-%20Docker%20version:%20%0A-%20Docker%20Compose%20version:%20%0A-%20OpenCloud%20version:%20&labels=Type:Bug)
+
+---
+
+#### Test 4.2: OpenCloud with S3 Storage and SSE-C Encryption (MinIO)
+With SSE-C (server-side encryption with customer-provided keys), OpenCloud sends its own key with every S3 request: the S3 server encrypts the blobs with it and can't read them without it. SSE-C requires an HTTPS S3 endpoint.
+
+**Configuration:**
+```bash
+COMPOSE_FILE=docker-compose.yml:storage/decomposeds3.yml:traefik/opencloud.yml:ssec.yml
+```
+
+**Environment Variables:**
+- `INITIAL_ADMIN_PASSWORD=adminsecret`
+- `OC_DOMAIN=cloud.opencloud.test`
+- `OC_DOCKER_TAG=` a version with SSE-C support (`STORAGE_USERS_DECOMPOSEDS3_SSE_C_KEY`)
+- `DECOMPOSEDS3_ENDPOINT=https://minio:9000`
+- `DECOMPOSEDS3_REGION=default`
+- `DECOMPOSEDS3_ACCESS_KEY=opencloud`
+- `DECOMPOSEDS3_SECRET_KEY=opencloud-secret-key`
+- `DECOMPOSEDS3_BUCKET=opencloud-bucket`
+- `DECOMPOSEDS3_SSE_C_KEY=` a base64-encoded 32-byte key, see step 2
+- `INSECURE=true`
+
+**Test Steps:**
+1. Create a self-signed certificate for MinIO
+   ```bash
+   mkdir -p certs/minio
+   openssl req -x509 -newkey rsa:2048 -nodes -days 30 -subj "/CN=minio" \
+     -addext "subjectAltName=DNS:minio,DNS:localhost,IP:127.0.0.1" \
+     -keyout certs/minio/private.key -out certs/minio/public.crt
+   chmod 644 certs/minio/private.key
+   ```
+2. Create an SSE-C key
+   ```bash
+   echo "DECOMPOSEDS3_SSE_C_KEY=$(openssl rand -base64 32)" >> .env
+   ```
+3. Create `ssec.yml` with the following content: it passes the key to OpenCloud and makes it trust the certificate of MinIO
+   ```yaml
+   services:
+     opencloud:
+       environment:
+         STORAGE_USERS_DECOMPOSEDS3_SSE_C_KEY: ${DECOMPOSEDS3_SSE_C_KEY}
+         SSL_CERT_DIR: /etc/ssl/certs:/minio-ca
+       volumes:
+         - ./certs/minio/public.crt:/minio-ca/minio.crt:ro
+   ```
+4. Start OpenCloud
+   ```bash
+   docker compose up -d
+   ```
+5. Start MinIO with TLS in the same network
+   ```bash
+   docker run -d \
+    --name minio \
+    --network opencloud-compose_opencloud-net \
+    -p 9000:9000 \
+    -p 9001:9001 \
+    -v minio-data:/data \
+    -v "$(pwd)/certs/minio/public.crt:/root/.minio/certs/public.crt:ro" \
+    -v "$(pwd)/certs/minio/private.key:/root/.minio/certs/private.key:ro" \
+    -e MINIO_ROOT_USER=opencloud \
+    -e MINIO_ROOT_PASSWORD=opencloud-secret-key \
+    --privileged \
+    --user "root" \
+    --entrypoint="" \
+    alpine/minio:latest-release \
+    sh -c "mkdir -p /data/opencloud-bucket && minio server --console-address ':9001' /data"
+   ```
+6. Verify that MinIO answers over HTTPS
+   ```bash
+   curl -k https://localhost:9000/minio/health/live -o /dev/null -w '%{http_code}\n'
+   ```
+7. Log in to OpenCloud.
+8. Create a text file of about 500 KB with a known text, e.g. `for i in $(seq 1 30000); do echo "sse-c test text"; done > sse-c.txt`, and upload it.
+9. Download the file in OpenCloud and verify that its content is unchanged.
+10. Try to download the object of the file in the MinIO console (https://localhost:9001, `opencloud` / `opencloud-secret-key`).
+11. Read the object with mc, without and with the key: the key goes to `--enc-c` without the `=` at its end
+    ```bash
+    mc() { docker run --rm --network opencloud-compose_opencloud-net -e MC_INSECURE=true quay.io/opencloudeu/minio-mc-ci:1.0 \
+      sh -c "mc alias set s3 https://minio:9000 opencloud opencloud-secret-key >/dev/null && $1"; }
+    mc 'mc ls --recursive s3/opencloud-bucket'
+    KEY=$(sed -n 's/^DECOMPOSEDS3_SSE_C_KEY=//p' .env); KEY=${KEY%%=*}
+    mc "mc cat s3/opencloud-bucket/<object> | head -1"
+    mc "mc stat --enc-c 's3/opencloud-bucket/<object>=$KEY' s3/opencloud-bucket/<object>"
+    mc "mc cat --enc-c 's3/opencloud-bucket/<object>=$KEY' s3/opencloud-bucket/<object> | head -1"
+    ```
+12. Verify that the text of the file isn't stored in plain text on the disk of MinIO, and that the object doesn't compress
+    ```bash
+    docker run --rm -v minio-data:/data:ro alpine grep -rl "sse-c test text" /data
+    docker run --rm -v minio-data:/data:ro alpine sh -c \
+      'for f in $(find /data/opencloud-bucket -name part.1); do echo "$f: $(wc -c < $f) bytes, gzip: $(gzip -c $f | wc -c) bytes"; done'
+    ```
+13. Restart OpenCloud with another key, and try to download the file
+    ```bash
+    DECOMPOSEDS3_SSE_C_KEY=$(openssl rand -base64 32) docker compose up -d --force-recreate --no-deps opencloud
+    ```
+14. Restart OpenCloud with the key from `.env` again, and download the file
+    ```bash
+    docker compose up -d --force-recreate --no-deps opencloud
+    ```
+15. Restart OpenCloud with an invalid key, e.g. `DECOMPOSEDS3_SSE_C_KEY=$(printf short | base64)`, and with `DECOMPOSEDS3_ENDPOINT=http://minio:9000`, and check the logs
+    ```bash
+    docker compose logs opencloud | grep -i "sse-c"
+    ```
+
+**Expected Results:**
+- OpenCloud connects to MinIO over HTTPS, file operations work as in Test 4.1
+- The downloaded file is unchanged
+- The MinIO console can't download the object
+- Without the key, mc fails with "The object was stored using a form of Server Side Encryption"; with the key, `mc stat` shows `Encryption: SSE-C` and `mc cat` shows the text
+- `grep` finds nothing on the disk of MinIO; the `part.1` of the object is a little bigger than the file, and gzip doesn't make it smaller
+- With another key, the download fails, and the logs show `Access Denied` from S3; with the right key again, it works
+- With an invalid key or an `http://` endpoint, the storage-users service doesn't start and the logs say why: "SSE-C key must decode to exactly 32 bytes" or "SSE-C requires an HTTPS S3 endpoint"
+
+- [ ] Check passed or [Create issue](https://github.com/opencloud-eu/opencloud-compose/issues/new?title=Test%204.2%20Failed:%20OpenCloud%20with%20S3%20Storage%20and%20SSE-C%20Encryption&body=**Parent%20Issue:**%20%23%0A%0A**Test%20ID:**%20Test%204.2%0A**Test%20Name:**%20OpenCloud%20with%20S3%20Storage%20and%20SSE-C%20Encryption%20(MinIO)%0A**Date:**%20%0A**Tester:**%20%0A**Status:**%20FAILED%0A%0A**Issue%20Description:**%0A%0A**Steps%20to%20Reproduce:**%0A1.%20%0A%0A**Logs%2FScreenshots:**%0A%0A**Environment:**%0A-%20Docker%20version:%20%0A-%20Docker%20Compose%20version:%20%0A-%20OpenCloud%20version:%20&labels=Type:Bug)
+
+**Clean-up after the test:**
+
+```bash
+docker compose down -v
+docker rm -f minio
+docker volume rm minio-data
+rm -rf certs/minio ssec.yml
+sed -i.bak '/^DECOMPOSEDS3_SSE_C_KEY=/d' .env && rm .env.bak
+```
 
 ---
 
