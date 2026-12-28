@@ -388,31 +388,36 @@ COMPOSE_FILE=docker-compose.yml:storage/decomposeds3.yml:traefik/opencloud.yml:s
 7. Log in to OpenCloud.
 8. Create a text file of about 500 KB with a known text, e.g. `for i in $(seq 1 30000); do echo "sse-c test text"; done > sse-c.txt`, and upload it.
 9. Download the file in OpenCloud and verify that its content is unchanged.
-10. Try to download the object of the file in the MinIO console (https://localhost:9001, `opencloud` / `opencloud-secret-key`).
+10. Try to download the object of the file in the MinIO console (https://localhost:9001, `opencloud` / `opencloud-secret-key`). Expected: downloading is not possible `Error: Unexpected response, download incomplete.`
 11. Read the object with mc, without and with the key: the key goes to `--enc-c` without the `=` at its end
-    ```bash
+     ```bash
     mc() { docker run --rm --network opencloud-compose_opencloud-net -e MC_INSECURE=true quay.io/opencloudeu/minio-mc-ci:1.0 \
       sh -c "mc alias set s3 https://minio:9000 opencloud opencloud-secret-key >/dev/null && $1"; }
-    mc 'mc ls --recursive s3/opencloud-bucket'
+    OBJ=$(mc 'mc find s3/opencloud-bucket --larger 400KiB'); echo "$OBJ"
     KEY=$(sed -n 's/^DECOMPOSEDS3_SSE_C_KEY=//p' .env); KEY=${KEY%%=*}
-    mc "mc cat s3/opencloud-bucket/<object> | head -1"
-    mc "mc stat --enc-c 's3/opencloud-bucket/<object>=$KEY' s3/opencloud-bucket/<object>"
-    mc "mc cat --enc-c 's3/opencloud-bucket/<object>=$KEY' s3/opencloud-bucket/<object> | head -1"
+    mc "mc cat $OBJ | head -1"
+    mc "mc stat --enc-c '$OBJ=$KEY' $OBJ"
+    mc "mc cat --enc-c '$OBJ=$KEY' $OBJ | head -1"
     ```
+    Result: `Encryption: SSE-C` 
 12. Verify that the text of the file isn't stored in plain text on the disk of MinIO, and that the object doesn't compress
     ```bash
     docker run --rm -v minio-data:/data:ro alpine grep -rl "sse-c test text" /data
     docker run --rm -v minio-data:/data:ro alpine sh -c \
       'for f in $(find /data/opencloud-bucket -name part.1); do echo "$f: $(wc -c < $f) bytes, gzip: $(gzip -c $f | wc -c) bytes"; done'
     ```
-13. Restart OpenCloud with another key, and try to download the file
+    Result: `480288 bytes, gzip: 480381 bytes`
+13. Restart OpenCloud with another key, and try to download the file in opencloud
     ```bash
     DECOMPOSEDS3_SSE_C_KEY=$(openssl rand -base64 32) docker compose up -d --force-recreate --no-deps opencloud
     ```
-14. Restart OpenCloud with the key from `.env` again, and download the file
+    Result: download fails
+14. Restart OpenCloud with the key from `.env` again, and download the file in opencloud
     ```bash
     docker compose up -d --force-recreate --no-deps opencloud
     ```
+    Result: download works
+    
 15. Restart OpenCloud with an invalid key, e.g. `DECOMPOSEDS3_SSE_C_KEY=$(printf short | base64)`, and with `DECOMPOSEDS3_ENDPOINT=http://minio:9000`, and check the logs
     ```bash
     docker compose logs opencloud | grep -i "sse-c"
