@@ -290,7 +290,7 @@ COMPOSE_FILE=docker-compose.yml:storage/decomposeds3.yml:traefik/opencloud.yml
     --privileged \
     --user "root" \
     --entrypoint="" \
-    alpine/minio:latest-release \
+    alpine/minio:RELEASE.2025-10-15T17-29-55Z \
     sh -c "mkdir -p /data/opencloud-bucket && minio server --console-address ':9001' /data"
 ```
 4. Verify that the MinIO container is running.
@@ -378,7 +378,7 @@ COMPOSE_FILE=docker-compose.yml:storage/decomposeds3.yml:traefik/opencloud.yml:s
     --privileged \
     --user "root" \
     --entrypoint="" \
-    alpine/minio:latest-release \
+    alpine/minio:RELEASE.2025-10-15T17-29-55Z \
     sh -c "mkdir -p /data/opencloud-bucket && minio server --console-address ':9001' /data"
    ```
 6. Verify that MinIO answers over HTTPS
