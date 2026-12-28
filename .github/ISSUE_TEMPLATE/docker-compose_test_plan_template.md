@@ -321,7 +321,7 @@ With SSE-C (server-side encryption with customer-provided keys), OpenCloud sends
 
 **Configuration:**
 ```bash
-COMPOSE_FILE=docker-compose.yml:storage/decomposeds3.yml:traefik/opencloud.yml:ssec.yml
+COMPOSE_FILE=docker-compose.yml:storage/decomposeds3.yml:traefik/opencloud.yml:storage/ssec.yml
 ```
 
 **Environment Variables:**
@@ -349,7 +349,7 @@ COMPOSE_FILE=docker-compose.yml:storage/decomposeds3.yml:traefik/opencloud.yml:s
    ```bash
    echo "DECOMPOSEDS3_SSE_C_KEY=$(openssl rand -base64 32)" >> .env
    ```
-3. Create `ssec.yml` with the following content: it passes the key to OpenCloud and makes it trust the certificate of MinIO
+3. Create `storage/ssec.yml` with the following content: it passes the key to OpenCloud and makes it trust the certificate of MinIO
    ```yaml
    services:
      opencloud:
